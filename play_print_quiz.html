@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9652V1KNZX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9652V1KNZX');
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>印刷クイズ</title>
@@ -68,35 +77,14 @@ p { margin:0; color:var(--muted); }
     <div class="title" id="title"></div>
     <div class="bubble"><b>ひとことアドバイス</b><span id="tip"></span></div>
     <a class="btn sub" id="coupon" href="#" target="_blank" rel="noopener">LINEでクーポンをもらう</a>
+    <a class="btn ghost" href="index.html">ゲーム一覧へ</a>
     <button class="btn ghost" id="retry">もう一回あそぶ</button>
   </div>
 </main>
 
 <script>
 /* 毎月ここを差し替える（問題・選択肢・理由・クーポン取得URL）。answer は選択肢と同じ文字列 */
-const MONTH = {
-  questions: [
-    {
-      q: "名刺の、ふつうのサイズはどれ？（横×縦）",
-      answer: "91 × 55 mm",
-      choices: ["91 × 55 mm", "85 × 55 mm", "90 × 50 mm", "100 × 60 mm"],
-      why: "日本では91×55mmがよく使われています。85×55mmは海外で多いサイズなので、ひっかけ注意です。"
-    },
-    {
-      q: "パソコンで見た色と、印刷した色が違って見えるのはなぜ？",
-      answer: "画面は光、印刷はインクで色を出すから",
-      choices: ["画面は光、印刷はインクで色を出すから", "画面の色の数が少ないから", "印刷機の色を人が手で合わせるから", "紙に色がにじんで薄くなるから"],
-      why: "画面は光で色を作り、印刷はインクで色を作ります。だから同じデータでも、少し違って見えることがあるんです。"
-    },
-    {
-      q: "写真をきれいに印刷するには、どんな写真がいい？",
-      answer: "大きくて細かい、ぼやけていない写真",
-      choices: ["大きくて細かい、ぼやけていない写真", "小さく縮めた写真", "明るさをすごく上げた写真", "白い枠で囲んだ写真"],
-      why: "写真は細かさが足りないと、印刷するとぼやけて見えます。データを作る前に、写真のサイズを確認しておくと安心です。"
-    }
-  ],
-  couponUrl: "https://lin.ee/z10E4DV"
-};
+let MONTH = null;
 
 const $ = (id) => document.getElementById(id);
 let idx = 0, correct = 0, answered = false, order = [];
@@ -177,7 +165,13 @@ $("retry").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-render();
+async function loadMonth() {
+  const res = await fetch("data/month.json", { cache: "no-cache" });
+  const all = await res.json();
+  MONTH = { questions: all.printQuiz.questions, couponUrl: all.couponUrl };
+}
+function showLoadError() { $("say").textContent = "読み込みに失敗しました。ページを開き直してください。"; }
+loadMonth().then(render).catch(showLoadError);
 </script>
 </body>
 </html>
