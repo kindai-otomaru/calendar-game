@@ -51,14 +51,24 @@ p { margin:0; color:var(--muted); }
 @keyframes shine { 0% { background-position:0% 50%; } 100% { background-position:200% 50%; } }
 .layer { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:var(--play); padding:24px; text-align:center; }
 .layer p { color:var(--fg); font-size:20px; font-weight:700; }
-.how { font-size:17px !important; line-height:1.8; background:var(--surface); border-radius:14px; padding:12px 14px; }
+.how { font-size:17px !important; line-height:1.8; text-align:left; background:var(--surface); border-radius:14px; padding:12px 14px; }
 .done-layer { background:var(--red); }
-.done-big { font-size:56px; font-weight:700; color:#FFFFFF; line-height:1.2; letter-spacing:2px; }
+.done-layer.done-small { inset:auto; left:0; right:0; top:50%; transform:translateY(-50%); padding:16px; gap:4px; }
+.bubble.plain { background:none; padding:6px 0; border-radius:0; }
+.sep { border:0; border-top:1px solid var(--soft); margin:4px 0; }
+.ending { font-size:40px; font-weight:700; color:var(--red); text-align:center; line-height:1.2; }
+.fact-img { display:block; width:100%; height:auto; border-radius:12px; margin-top:8px; }
+.consult { align-self:center; display:inline-flex; align-items:center; gap:8px; background:#06C755; color:#FFFFFF; font-weight:700; font-size:15px; padding:10px 18px; border-radius:999px; text-decoration:none; margin-top:4px; }
+.line-badge { background:#FFFFFF; color:#06C755; font-weight:700; font-size:12px; padding:2px 8px; border-radius:999px; }
+.layer p.ask { color:var(--red); font-size:26px; }
+.layer p.guide { font-size:17px; line-height:1.8; color:var(--fg); }
+.next { font-size:14px; color:var(--muted); text-align:center; margin:4px 0 0; }
+.done-big { font-size:40px; font-weight:700; color:#FFFFFF; line-height:1.2; letter-spacing:2px; }
 .done-sub { font-size:24px; font-weight:700; color:#FFFFFF; }
 .btn { appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700; font-size:18px; padding:15px 20px; border-radius:999px; background:var(--brand); color:var(--on-brand); text-decoration:none; text-align:center; display:block; width:100%; }
 .btn:disabled { opacity:.4; cursor:default; }
 .btn.sub { background:var(--accent); color:#2C2C2C; }
-.btn.ghost { background:transparent; color:var(--brand); border:2px solid var(--brand); }
+.btn.ghost { background:#FFFFFF; color:var(--brand); border:2px solid var(--brand); }
 .btn:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 .hidden { display:none !important; }
 .big { font-size:48px; font-weight:700; color:var(--brand); line-height:1; font-variant-numeric:tabular-nums; }
@@ -90,7 +100,7 @@ p { margin:0; color:var(--muted); }
   <div class="hero">
     <span class="sticker">🧧 1月のおたのしみ</span>
     <h1><span class="w1">お</span><span class="w2">年</span><span class="w3">玉</span>キャッチ</h1>
-    <p class="lead">降ってくるお年玉をタップでキャッチ！<br>きらきらのお年玉もあるかも！？<br>制限時間は<b>10秒</b>です。</p>
+    <p class="lead">降ってくるお年玉をタップでキャッチ！<br>制限時間は<b>10秒</b>。何個取れるかな？</p>
   </div>
 
   <div class="card" id="play">
@@ -100,22 +110,26 @@ p { margin:0; color:var(--muted); }
       <div class="dropline">ここまでにタップ！ ▼</div>
       <div class="layer" id="start">
         <div class="go-big">🧧</div>
-        <p>準備はいい？</p>
-        <p class="how">👆 上から落ちてくるお年玉を<br>タップしてキャッチしてね</p>
+        <p class="ask">10秒で何個取れる？</p>
+        <p class="guide">👆 上から落ちてくるお年玉を<br>タップしてキャッチしてね</p>
         <button class="btn go" id="go" disabled><span class="go-ico">🎁</span> スタート！</button>
       </div>
     </div>
   </div>
 
   <div class="card hidden" id="result">
+    <div class="ending hidden" id="ending">おしまい！</div>
     <p>あなたの結果</p>
     <div class="big" id="score">0 個</div>
     <div class="title" id="title"></div>
-    <div class="bubble"><b>いっしょにとれたもの</b><span id="others"></span></div>
-    <div class="bubble"><b id="factTitle">1月の印刷の豆知識</b><span id="fact"></span></div>
+    <div class="bubble plain"><b>いっしょにとれたもの</b><span id="others"></span></div>
+    <hr class="sep">
+    <div class="bubble plain"><b id="factTitle">1月の印刷の豆知識</b><span id="fact"></span><img id="factImg" class="fact-img hidden" alt=""></div>
     <a class="btn sub" id="coupon" href="#" target="_blank" rel="noopener">公式LINEでクーポンをもらう</a>
     <button class="btn ghost" id="retry">もう一回あそぶ</button>
+    <p class="next">次のゲームは2月1日更新！お楽しみに！</p>
   </div>
+  <a class="consult" id="consult" href="#" target="_blank" rel="noopener"><span class="line-badge">公式LINE</span>ご相談はこちら</a>
 </main>
 
 <script>
@@ -210,9 +224,11 @@ function frame(ts) {
   if (ts - lastSpawn > (rush ? 220 : 380)) { spawn(); lastSpawn = ts; }
   const H = field.clientHeight;
   const mult = rush ? 1.35 : 1;
+  const elapsed = (ts - startT) / 1000;
+  const ramp = elapsed < 3 ? 0.6 + 0.4 * (elapsed / 3) : 1;
   items.forEach((it) => {
     if (it.dead) return;
-    it.y += it.speed * mult * dt;
+    it.y += it.speed * mult * ramp * dt;
     it.el.style.top = it.y + "px";
     if (it.y > H - 34) {
       it.dead = true;
@@ -244,11 +260,8 @@ function finish() {
   cancelAnimationFrame(rafId);
   items.forEach((it) => it.el.remove());
   items = [];
-  const done = document.createElement("div");
-  done.className = "layer done-layer";
-  done.innerHTML = `<div class="done-big">おしまい！</div><div class="done-sub">お年玉 ${caught} 個 ゲット！</div>`;
-  field.appendChild(done);
-  setTimeout(showResult, 1400);
+  $("play").classList.add("hidden");
+  setTimeout(showResult, 300);
 }
 
 function showResult() {
@@ -269,13 +282,12 @@ function showResult() {
     box.appendChild(line);
   });
 
-  if (foilCount > 0) {
-    $("factTitle").textContent = "きらきら仕上げの豆知識";
-    $("fact").textContent = cfg.foilFact;
-  } else {
-    $("factTitle").textContent = "1月の印刷の豆知識";
-    $("fact").textContent = cfg.fact;
-  }
+  $("factTitle").textContent = "1月の印刷の豆知識";
+  $("fact").textContent = cfg.fact;
+  const img = $("factImg");
+  if (cfg.factImage) { img.src = cfg.factImage; img.classList.remove("hidden"); }
+  else { img.classList.add("hidden"); }
+  $("ending").classList.remove("hidden");
   $("coupon").href = cfg.couponUrl;
   $("result").classList.remove("hidden");
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -289,6 +301,8 @@ $("retry").addEventListener("click", () => {
   field.querySelectorAll(".layer:not(#start), .toast, .plus").forEach((n) => n.remove());
   $("start").classList.remove("hidden");
   $("result").classList.add("hidden");
+  $("ending").classList.add("hidden");
+  $("play").classList.remove("hidden");
   $("timebar").style.transform = "scaleX(1)";
   $("left").classList.remove("rush");
   resetState();
@@ -296,17 +310,24 @@ $("retry").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+// data/month.json が読めないとき（プレビューなど）は、下の同じ内容を使う
+const FALLBACK = {
+  seconds: 10, target: 10,
+  fact: "お手紙や名刺、封筒など、誰かに渡す挨拶を、切り抜きの加工でもっと特別にできます。カッティング加工は紙を1枚ずつ切り抜くので、小ロットからでも作れます。どんな仕上がりにしたいかのご希望から、親身にご相談に乗ります。",
+  couponUrl: "https://lin.ee/6LhU3cU"
+};
+// ご相談ボタンの送り先（公式LINEの友だち追加URL）
+const CONSULT_URL = "https://lin.ee/DUCtvPF";
+function applyConfig(o, couponUrl) {
+  cfg = { seconds: o.seconds, target: o.target, fact: o.fact, foilFact: o.foilFact || o.fact, couponUrl, factImage: o.factImage || null };
+  $("consult").href = CONSULT_URL;
+  setLeft(cfg.seconds); setCount();
+  $("go").disabled = false;
+}
 fetch("data/month.json", { cache: "no-cache" })
-  .then((r) => r.json())
-  .then((all) => {
-    const o = all.otoshidama;
-    cfg = { seconds: o.seconds, target: o.target, fact: o.fact, foilFact: o.foilFact || o.fact, couponUrl: all.couponUrl };
-    setLeft(cfg.seconds); setCount();
-    $("go").disabled = false;
-  })
-  .catch(() => {
-    $("start").innerHTML = "<p>読み込みに失敗しました。ページを開き直してください。</p>";
-  });
+  .then((r) => { if (!r.ok) throw new Error("http"); return r.json(); })
+  .then((all) => applyConfig(all.otoshidama, all.couponUrl))
+  .catch(() => applyConfig(FALLBACK, FALLBACK.couponUrl));
 </script>
 </body>
 </html>
