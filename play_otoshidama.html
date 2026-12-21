@@ -40,7 +40,7 @@ p { margin:0; color:var(--muted); }
 #left.rush { color:var(--red); }
 .bar { height:12px; border-radius:999px; background:var(--soft); overflow:hidden; }
 .bar span { display:block; height:100%; width:100%; background:var(--accent); transform-origin:left center; }
-.field { position:relative; height:min(62vh,520px); border-radius:20px; background:var(--play); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
+.field { position:relative; height:clamp(280px, calc(100vh - 300px), 520px); border-radius:20px; background:var(--play); overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
 .item { position:absolute; top:-90px; cursor:pointer; }
 .packet { position:relative; width:62px; height:88px; background:var(--red); border:3px solid var(--accent); border-radius:10px; box-shadow:0 3px 0 rgba(0,0,0,.2); display:flex; align-items:center; justify-content:center; }
 .packet span { writing-mode:vertical-rl; color:var(--accent); font-weight:700; font-size:18px; letter-spacing:2px; }
@@ -95,6 +95,14 @@ p { margin:0; color:var(--muted); }
 .hero h1 { font-size:42px; line-height:1.2; margin:6px 0 0; color:#fff; font-weight:700; letter-spacing:3px; text-shadow:0 4px 0 #8a0a20; }
 .hero h1 span { display:inline-block; color:var(--accent); animation:bob 1.8s ease-in-out infinite; }
 .hero h1 .w2 { animation-delay:.15s; }
+/* 1画面に収めるため、ゲーム画面の上のタイトルを小さくまとめる（Googleサイトから直接開いた場合） */
+.hero { padding:10px 16px; gap:4px; border-radius:16px; box-shadow:0 3px 0 #8a0a20; }
+.hero .sticker { font-size:12px; padding:2px 10px; }
+.hero h1 { font-size:22px; letter-spacing:2px; margin:2px 0 0; text-shadow:0 2px 0 #8a0a20; }
+.hero .lead { display:none; }
+.hero::after { display:none; }
+main { padding-block:12px 16px; gap:10px; }
+
 .hero h1 .w3 { animation-delay:.3s; }
 .lead { color:#FFF4D6; font-size:16px; margin:0; }
 .lead b { color:var(--accent); font-size:20px; }
