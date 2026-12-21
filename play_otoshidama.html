@@ -28,7 +28,11 @@ body.embedded .field { height:420px; }
 body.embedded main { justify-content:flex-start; }
 body.embedded #play { flex:0 0 auto; }
 body.embedded .card { padding:14px; }
-body.embedded #result > p { display:none; }
+body.embedded #result > p:not(.next) { display:none; }
+body.embedded #result { gap:8px; }
+body.embedded #score { font-size:34px; line-height:1.1; }
+body.embedded .bubble.plain { padding:2px 0; font-size:14px; line-height:1.6; }
+body.embedded .next { margin:0; }
 .card { background:var(--surface); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:12px; box-shadow:0 2px 0 var(--soft); }
 h1 { font-size:24px; line-height:1.35; margin:0; }
 p { margin:0; color:var(--muted); }
@@ -71,6 +75,7 @@ p { margin:0; color:var(--muted); }
 .line-badge { background:#FFFFFF; color:#06C755; font-weight:700; font-size:12px; padding:2px 8px; border-radius:999px; }
 .layer p.ask { color:var(--red); font-size:26px; }
 .layer p.guide { font-size:17px; line-height:1.8; color:var(--fg); }
+.count-big { font-size:96px; font-weight:700; color:var(--red); line-height:1; }
 .next { font-size:14px; color:var(--muted); text-align:center; margin:4px 0 0; }
 .done-big { font-size:40px; font-weight:700; color:#FFFFFF; line-height:1.2; letter-spacing:2px; }
 .done-sub { font-size:24px; font-weight:700; color:#FFFFFF; }
@@ -123,6 +128,7 @@ p { margin:0; color:var(--muted); }
         <p class="guide">👆 上から落ちてくるお年玉を<br>タップしてキャッチしてね</p>
         <button class="btn go" id="go" disabled><span class="go-ico">🎁</span> スタート！</button>
       </div>
+      <div class="layer hidden" id="countdown"><div class="count-big" id="cd">3</div></div>
     </div>
   </div>
 
@@ -305,6 +311,22 @@ function showResult() {
 
 $("go").addEventListener("click", start);
 
+// ページを開いたら3・2・1のあと自動で始まる（Googleサイトのボタンからの遷移用）
+function countdownThenStart() {
+  $("start").classList.add("hidden");
+  const cdLayer = $("countdown");
+  let n = 3;
+  $("cd").textContent = n;
+  cdLayer.classList.remove("hidden");
+  const t = setInterval(() => {
+    n -= 1;
+    if (n > 0) { $("cd").textContent = n; return; }
+    clearInterval(t);
+    cdLayer.classList.add("hidden");
+    start();
+  }, 1000);
+}
+
 $("retry").addEventListener("click", () => {
   items.forEach((it) => it.el.remove());
   items = [];
@@ -333,6 +355,7 @@ function applyConfig(o, couponUrl) {
   $("consult").href = CONSULT_URL;
   setLeft(cfg.seconds); setCount();
   $("go").disabled = false;
+  countdownThenStart();
 }
 fetch("data/month.json", { cache: "no-cache" })
   .then((r) => { if (!r.ok) throw new Error("http"); return r.json(); })
