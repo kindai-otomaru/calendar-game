@@ -24,7 +24,9 @@ main { max-width:480px; margin:0 auto; padding-block:20px 32px; display:flex; fl
 body.embedded { padding-left:0; padding-right:0; }
 body.embedded main { padding-block:8px 8px; gap:10px; }
 body.embedded .hero, body.embedded .consult { display:none !important; }
-body.embedded .field { height:clamp(300px, calc(100vh - 150px), 520px); }
+body.embedded .field { height:460px; }
+body.embedded main { justify-content:flex-start; }
+body.embedded #play { flex:0 0 auto; }
 body.embedded .card { padding:14px; }
 body.embedded #result > p { display:none; }
 .card { background:var(--surface); border-radius:20px; padding:20px; display:flex; flex-direction:column; gap:12px; box-shadow:0 2px 0 var(--soft); }
