@@ -70,7 +70,10 @@ p { margin:0; color:var(--muted); }
 .bubble.plain { background:none; padding:6px 0; border-radius:0; }
 .sep { border:0; border-top:1px solid var(--soft); margin:4px 0; }
 .ending { font-size:40px; font-weight:700; color:var(--red); text-align:center; line-height:1.2; }
-.fact-img { display:block; width:100%; height:auto; border-radius:12px; margin-top:8px; }
+.fact-imgs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; }
+.fact-imgs img { width:100%; height:auto; border-radius:10px; display:block; }
+.rank { margin:6px 0 10px; font-size:15px; color:var(--muted); text-align:center; }
+.rank b { color:var(--red); font-size:20px; }
 .consult { align-self:center; display:inline-flex; align-items:center; gap:8px; background:#06C755; color:#FFFFFF; font-weight:700; font-size:15px; padding:10px 18px; border-radius:999px; text-decoration:none; margin-top:4px; }
 .line-badge { background:#FFFFFF; color:#06C755; font-weight:700; font-size:12px; padding:2px 8px; border-radius:999px; }
 .layer p.ask { color:var(--red); font-size:26px; }
@@ -145,9 +148,10 @@ main { padding-block:12px 16px; gap:10px; }
     <p>あなたの結果</p>
     <div class="big" id="score">0 個</div>
     <div class="title" id="title"></div>
+    <p class="rank" id="rank"></p>
     <div class="bubble plain"><b>いっしょにとれたもの</b><span id="others"></span></div>
     <hr class="sep">
-    <div class="bubble plain"><b id="factTitle">1月の印刷の豆知識</b><span id="fact"></span><img id="factImg" class="fact-img hidden" alt=""></div>
+    <div class="bubble plain"><b id="factTitle">1月の印刷の豆知識</b><span id="fact"></span><div id="factImgs" class="fact-imgs hidden"></div></div>
     <a class="btn sub" id="coupon" href="#" target="_blank" rel="noopener">公式LINEでクーポンをもらう</a>
     <button class="btn ghost" id="retry">もう一回あそぶ</button>
     <p class="next">次のゲームは2月1日更新！お楽しみに！</p>
@@ -289,12 +293,16 @@ function finish() {
 }
 
 function showResult() {
-  const cleared = caught >= cfg.target;
+  const threshold = cfg.rankThreshold;
+  const great = caught >= threshold;
   const entries = Object.entries(collected);
   $("score").textContent = `${caught} 個`;
   $("title").textContent = caught >= 20 ? "うそでしょ！？ 大量ゲット！！"
-    : cleared ? "たくさん取れました！ すごい！"
+    : great ? "たくさん取れました！"
     : "もっとキャッチできるかも！";
+  $("rank").innerHTML = great
+    ? `<b>すごい！</b>（${threshold}個以上）`
+    : `${threshold}個以上で「<b>すごい！</b>」`;
 
   const box = $("others");
   box.innerHTML = "";
@@ -308,9 +316,14 @@ function showResult() {
 
   $("factTitle").textContent = "1月の印刷の豆知識";
   $("fact").textContent = cfg.fact;
-  const img = $("factImg");
-  if (cfg.factImage) { img.src = cfg.factImage; img.classList.remove("hidden"); }
-  else { img.classList.add("hidden"); }
+  const imgs = $("factImgs");
+  imgs.innerHTML = "";
+  (cfg.factImages || []).forEach((src) => {
+    const im = document.createElement("img");
+    im.src = src; im.alt = "";
+    imgs.appendChild(im);
+  });
+  imgs.classList.toggle("hidden", !(cfg.factImages || []).length);
   $("ending").classList.remove("hidden");
   $("coupon").href = cfg.couponUrl;
   $("result").classList.remove("hidden");
@@ -354,12 +367,16 @@ $("retry").addEventListener("click", () => {
 const FALLBACK = {
   seconds: 10, target: 10,
   fact: "お手紙や名刺、封筒など、誰かに渡す挨拶を、切り抜きの加工でもっと特別にできます。カッティング加工は紙を1枚ずつ切り抜くので、小ロットからでも作れます。どんな仕上がりにしたいかのご希望から、親身にご相談に乗ります。",
-  couponUrl: "https://lin.ee/6LhU3cU"
+  couponUrl: "https://lin.ee/6LhU3cU",
+  rank: { threshold: 12 },
+  factImages: ["images/kiri1.jpg", "images/kiri2.jpg", "images/kiri3.jpg"]
 };
 // ご相談ボタンの送り先（公式LINEの友だち追加URL）
 const CONSULT_URL = "https://lin.ee/DUCtvPF";
 function applyConfig(o, couponUrl) {
-  cfg = { seconds: o.seconds, target: o.target, fact: o.fact, foilFact: o.foilFact || o.fact, couponUrl, factImage: o.factImage || null };
+  cfg = { seconds: o.seconds, target: o.target, fact: o.fact, couponUrl,
+          rankThreshold: (o.rank && o.rank.threshold) || 12,
+          factImages: o.factImages || [] };
   $("consult").href = CONSULT_URL;
   setLeft(cfg.seconds); setCount();
   $("go").disabled = false;
