@@ -1,6 +1,6 @@
 {
   "month": "2027-01",
-  "couponUrl": "https://lin.ee/6LhU3cU",
+  "couponUrl": "https://lin.ee/y0vJOfwn",
   "colorPick": {
     "fact": "金色っぽい色は、紙の種類で見え方がガラッと変わります。同じデータでも、紙が違うと別の色に見えることがあるんです。",
     "targets": [
@@ -109,8 +109,7 @@
     },
     "factImages": [
       "images/kiri1.jpg",
-      "images/kiri2.jpg",
-      "images/kiri3.jpg"
+      "images/kiri2.jpg"
     ]
   }
 }
